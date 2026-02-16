@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chá de Bebê do Noah</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#e3f2fd,#90caf9);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* NUVENS MELHORADAS */
+body::before{
+  content:"";
+  position:fixed;
+  top:0;
+  left:0;
+  width:200%;
+  height:100%;
+  z-index:0;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.95) 80px, transparent 80px),
+    radial-gradient(circle at 25% 25%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.9) 60px, transparent 60px),
+    radial-gradient(circle at 50% 15%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.9) 100px, transparent 100px),
+    radial-gradient(circle at 75% 30%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.85) 70px, transparent 70px),
+    radial-gradient(circle at 90% 20%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.9) 90px, transparent 90px);
+  animation: moveClouds 120s linear infinite;
+  filter: blur(2px);
+}
+
+body::after{
+  content:"";
+  position:fixed;
+  top:0;
+  left:0;
+  width:200%;
+  height:100%;
+  z-index:0;
+  background:
+    radial-gradient(circle at 30% 60%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.85) 90px, transparent 100px),
+    radial-gradient(circle at 60% 70%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.9) 70px, transparent 80px),
+    radial-gradient(circle at 85% 65%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.8) 100px, transparent 110px);
+  animation: moveCloudsReverse 160s linear infinite;
+  filter: blur(1px);
+}
+
+@keyframes moveClouds{
+  from{transform:translateX(0);}
+  to{transform:translateX(-50%);}
+}
+
+@keyframes moveCloudsReverse{
+  from{transform:translateX(-50%);}
+  to{transform:translateX(0);}
+}
+
+@keyframes moveClouds{
+  from{transform:translateX(0);} 
+  to{transform:translateX(-200px);} 
+}
+
+.container{
+  background:#ffffffee;
+  width:95%;
+  max-width:600px;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 15px 35px rgba(0,0,0,0.15);
+  text-align:center;
+  position:relative;
+  z-index:2;
+  backdrop-filter: blur(5px);
+}
+
+h1{color:#1565c0;font-weight:600;margin-bottom:5px;}
+.countdown{font-weight:600;font-size:18px;color:#0d47a1;margin:15px 0;}
+
+input,select,textarea,button{
+  width:100%;
+  padding:12px;
+  margin-bottom:12px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  font-size:14px;
+  font-family:'Poppins',sans-serif;
+}
+
+button{
+  background:#1565c0;
+  color:#fff;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  transition:.3s;
+}
+
+button:hover{background:#0d47a1;transform:scale(1.05);} 
+
+iframe{width:100%;height:220px;border-radius:15px;border:none;margin-top:10px;}
+footer{margin-top:20px;font-size:12px;color:#777;}
+
+@media (min-width:768px){
+  .container{padding:40px;}
+  h1{font-size:30px;}
+}
+
+/* BALÕES */
+.balloon{
+  position:fixed;
+  bottom:-100px;
+  width:30px;
+  height:40px;
+  border-radius:50%;
+  opacity:.6;
+  animation: rise linear infinite;
+  z-index:1;
+}
+
+@keyframes rise{
+  from{transform:translateY(0);} 
+  to{transform:translateY(-120vh);} 
+}
+
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  pointer-events:none;
+  z-index:1;
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="container">
+<h1>Chá de Bebê do Noah💙</h1>
+<p>10 de Março às 19:00</p>
+<div class="countdown" id="countdown"></div>
+
+<form id="rsvpForm">
+<input type="text" id="nome" placeholder="Seu nome" required>
+<select id="presenca" required>
+<option value="">Você vai comparecer?</option>
+<option>Sim</option>
+<option>Não</option>
+</select>
+<input type="number" id="acompanhantes" placeholder="Número de acompanhantes" min="0">
+<textarea id="mensagem" placeholder="Mensagem (opcional)"></textarea>
+<button type="submit">Confirmar Presença</button>
+</form>
+
+<h3>📍 Local</h3>
+<p>Rua Filomena Mustach, 895 - Praia Grande - SP</p>
+<iframe src="https://www.google.com/maps?q=Rua+Filomena+Mustach+895+Praia+Grande+SP&output=embed"></iframe>
+
+<footer>© MontesLucas</footer>
+</div>
+
+<script>
+
+/* BALÕES CONTÍNUOS */
+function createBalloon(){
+ const b=document.createElement("div");
+ b.className="balloon";
+ b.style.left=Math.random()*100+"vw";
+ b.style.background=["#42a5f5","#1e88e5","#90caf9"][Math.floor(Math.random()*3)];
+ b.style.animationDuration=(8+Math.random()*6)+"s";
+ document.body.appendChild(b);
+ setTimeout(()=>b.remove(),14000);
+}
+setInterval(createBalloon,700);
+
+/* CONTAGEM + CONFETE */
+const countdown=document.getElementById("countdown");
+const eventDate=new Date("2026-03-10T19:00:00").getTime();
+let confettiStarted=false;
+
+setInterval(()=>{
+ const now=new Date().getTime();
+ const distance=eventDate-now;
+
+ if(distance<0){
+   countdown.innerHTML="🎉 O grande dia chegou!";
+   if(!confettiStarted){startConfetti();confettiStarted=true;}
+   return;
+ }
+
+ const d=Math.floor(distance/(1000*60*60*24));
+ const h=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+ const m=Math.floor((distance%(1000*60*60))/(1000*60));
+ const s=Math.floor((distance%(1000*60))/1000);
+ countdown.innerHTML=`Faltam ${d}d ${h}h ${m}m ${s}s`;
+},1000);
+
+/* planilha */
+document.getElementById("rsvpForm").addEventListener("submit", function(e){
+ e.preventDefault();
+
+ const dados = {
+   nome: document.getElementById("nome").value,
+   presenca: document.getElementById("presenca").value,
+   acompanhantes: document.getElementById("acompanhantes").value || 0,
+   mensagem: document.getElementById("mensagem").value
+ };
+
+ fetch("https://script.google.com/macros/s/AKfycbxhSRHBG80uPz-Tg0GLw1NAPnh4lyFmtSQDH4eF9_TCRbF1B_IMKvjdlWk18tYClmC3/exec", {
+   method: "POST",
+   mode: "no-cors", // 👈 ISSO RESOLVE
+   headers: {
+     "Content-Type": "application/json"
+   },
+   body: JSON.stringify(dados)
+ })
+ .then(() => {
+   alert("Presença confirmada com sucesso! 💙");
+   document.getElementById("rsvpForm").reset();
+ })
+ .catch(() => {
+   alert("Erro ao enviar confirmação.");
+ });
+});
+
+/* CONFETE */
+function startConfetti(){
+ const canvas=document.getElementById("confetti");
+ const ctx=canvas.getContext("2d");
+ canvas.width=window.innerWidth;
+ canvas.height=window.innerHeight;
+ const pieces=[];
+ for(let i=0;i<180;i++){
+   pieces.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*6+4,d:Math.random()*50});
+ }
+ function draw(){
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   ctx.fillStyle="#1565c0";
+   pieces.forEach(p=>{
+     ctx.beginPath();
+     ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+     ctx.fill();
+   });
+   pieces.forEach(p=>{
+     p.y+=Math.cos(p.d)+1+p.r/2;
+     if(p.y>canvas.height)p.y=0;
+   });
+ }
+ setInterval(draw,20);
+}
+
+</script>
+</body>
+</html>
